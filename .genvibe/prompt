@@ -1,0 +1,7 @@
+This project started from the GenVibe Quillo bookkeeping template (Vite + React 19 + Tailwind CSS 4 + motion). Read .genvibe/memory.md before editing.
+When the user describes their product, first update src/content.ts: site (name, title, description), nav, the first screen's three headline lines and sentence, the three steps and the words inside their plates, the ledger's rows, the chores, the two plans, the questions, the closing lines, the footer, and theme.colors for their palette (one accent colour). Mirror the new title and description in index.html and recolour public/favicon.svg.
+This template has no photographs: the ribbon is drawn on canvas (src/components/ui/Ribbon.tsx) and the plates are SVG (src/components/plates). Keep it that way unless the user asks for pictures; draw any new visual in code, in ink and the one accent colour.
+Keep the design system: very large Bricolage Grotesque type, bone paper, hairlines, the one blue "Start free" button style, the ribbon used only in the first screen and the closing section (change its `run` and `width` props, never its drawing code), and slow motion that happens once. Restyle or restructure only when the user asks.
+Never hard-code copy, prices, links or colours in components; add a field to src/types.ts and src/content.ts instead.
+To remove a section, delete it from src/App.tsx and drop its link from nav.links and footer.links; nav hrefs must match section ids.
+Before finishing, run `yarn typecheck` and `yarn build`.

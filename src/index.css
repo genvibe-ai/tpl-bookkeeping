@@ -1,0 +1,434 @@
+@import "tailwindcss";
+
+/* ─────────────────────────────────────────────────────────────────────
+ * DESIGN TOKENS
+ * Colours are NOT set here. They live in src/content.ts → theme.colors,
+ * are written to --theme-* CSS variables at startup (src/lib/theme.ts)
+ * and exposed to Tailwind below. Use the utilities:
+ *   bg-canvas  text-fg  bg-accent  text-accent  text-accent-fg
+ *   text-deep  text-muted  border-line  border-line-strong  bg-paper
+ * The fallbacks in :root only show for the instant before the script
+ * runs. Derived colours (lines, ruled lines, paper) are mixed from them.
+ * ───────────────────────────────────────────────────────────────────── */
+@theme inline {
+  --color-canvas: var(--c-canvas);
+  --color-fg: var(--c-fg);
+  --color-accent: var(--c-accent);
+  --color-accent-fg: var(--c-accent-fg);
+  --color-deep: var(--c-deep);
+  --color-muted: var(--c-muted);
+  --color-line: var(--c-line);
+  --color-line-strong: var(--c-line-strong);
+  --color-ruled: var(--c-ruled);
+  --color-paper: var(--c-paper);
+}
+
+@theme {
+  /* Fonts: packages are imported in src/main.tsx */
+  --font-display: "Bricolage Grotesque Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Instrument Sans Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+
+:root {
+  --c-canvas: var(--theme-canvas, #f2efe8);
+  --c-fg: var(--theme-fg, #0d0f14);
+  --c-accent: var(--theme-accent, #1c39e0);
+  --c-accent-fg: var(--theme-accent-fg, #ffffff);
+  --c-deep: var(--theme-deep, #09146e);
+  --c-muted: var(--theme-muted, #3a3d45);
+  /* Hairlines and rules, mixed from the ink */
+  --c-line: color-mix(in oklab, var(--c-fg) 13%, transparent);
+  --c-line-strong: color-mix(in oklab, var(--c-fg) 28%, transparent);
+  /* Ledger paper: ruled lines mixed from the blue */
+  --c-ruled: color-mix(in oklab, var(--c-accent) 24%, transparent);
+  /* A receipt's paper: the canvas, a little whiter */
+  --c-paper: color-mix(in oklab, var(--c-canvas) 45%, white);
+
+  /* The page's side margin, the same as the first screen's */
+  --gutter: clamp(20px, 3.4vw, 56px);
+}
+
+/* ── Base ─────────────────────────────────────────────────────────── */
+@layer base {
+  html {
+    color-scheme: light;
+    background-color: var(--c-canvas);
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    background-color: var(--c-canvas);
+    color: var(--c-fg);
+    font-family: var(--font-sans);
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: clip;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  ::selection {
+    background-color: var(--c-accent);
+    color: var(--c-accent-fg);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--c-accent);
+    outline-offset: 3px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+}
+
+/* ── Utilities ────────────────────────────────────────────────────── */
+
+/* Side margins that line up with the first screen */
+@utility px-gutter {
+  padding-inline: var(--gutter);
+}
+
+/* Bricolage at its largest optical size, for display type */
+@utility opsz-96 {
+  font-variation-settings: "opsz" 96;
+}
+
+/* ── Components ───────────────────────────────────────────────────── */
+@layer components {
+  /* A full-screen stage for the ribbon (first screen and closing) */
+  .stage {
+    position: relative;
+    width: 100%;
+    height: 100vh;
+    height: 100svh;
+    min-height: 640px;
+    max-height: 1100px;
+    overflow: hidden;
+    isolation: isolate;
+  }
+
+  .ribbon-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+
+  /* The one button */
+  .start-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    background-color: var(--c-accent);
+    color: var(--c-accent-fg);
+    border-radius: 10px;
+    padding: 16px 24px;
+    font-size: 15.5px;
+    font-weight: 600;
+    line-height: 1.2;
+    white-space: nowrap;
+    transition: background-color 0.25s ease;
+  }
+  .start-button:hover {
+    background-color: color-mix(in oklab, var(--c-accent) 80%, var(--c-deep));
+  }
+
+  /* Plain text links: an underline drawn in on hover */
+  .quiet-link {
+    background-image: linear-gradient(currentColor, currentColor);
+    background-repeat: no-repeat;
+    background-position: 0 100%;
+    background-size: 0% 1px;
+    transition: background-size 0.35s ease;
+    padding-bottom: 1px;
+  }
+  .quiet-link:hover {
+    background-size: 100% 1px;
+  }
+
+  /* ── First screen (ported from the approved mockup) ── */
+  .top-nav {
+    display: flex;
+    align-items: center;
+    gap: 30px;
+    padding: 26px var(--gutter);
+    font-size: 14px;
+    font-weight: 500;
+  }
+  .wordmark {
+    font: 700 23px/1 var(--font-display);
+    letter-spacing: -0.02em;
+  }
+  .hero-copy {
+    position: absolute;
+    left: var(--gutter);
+    top: 15.5%;
+    z-index: 2;
+  }
+  .hero-title {
+    margin: 0;
+    font: 600 min(11.9vw, 18.6vh) / 0.9 var(--font-display);
+    font-variation-settings: "opsz" 96;
+    letter-spacing: -0.022em;
+  }
+  .hero-title span {
+    display: block;
+    white-space: nowrap;
+  }
+  .hero-row {
+    position: absolute;
+    left: var(--gutter);
+    bottom: 40px;
+    display: flex;
+    gap: 26px;
+    align-items: center;
+    z-index: 4;
+  }
+  .hero-row p {
+    margin: 0;
+    max-width: 30ch;
+    font-size: clamp(15px, 1.2vw, 18px);
+    line-height: 1.45;
+    color: var(--c-muted);
+  }
+  @media (max-width: 760px) {
+    .top-nav .hide-on-phone {
+      display: none;
+    }
+    .hero-title {
+      font-size: 16.6vw;
+    }
+    .hero-copy {
+      top: 17%;
+    }
+    .hero-row {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 16px;
+      right: var(--gutter);
+    }
+  }
+
+  /* ── The closing stage: the ribbon returns, crossing the page under the closing line ── */
+  .closing-copy {
+    position: absolute;
+    left: var(--gutter);
+    top: 15%;
+    z-index: 2;
+  }
+  .closing-title {
+    margin: 0;
+    font: 600 min(10.4vw, 16.5vh) / 0.9 var(--font-display);
+    font-variation-settings: "opsz" 96;
+    letter-spacing: -0.022em;
+  }
+  .closing-title span {
+    display: block;
+    white-space: nowrap;
+  }
+  .closing-row {
+    position: absolute;
+    right: var(--gutter);
+    bottom: 40px;
+    display: flex;
+    flex-direction: row-reverse;
+    gap: 26px;
+    align-items: center;
+    z-index: 4;
+    text-align: right;
+  }
+  .closing-row p {
+    margin: 0;
+    max-width: 30ch;
+    font-size: clamp(15px, 1.2vw, 18px);
+    line-height: 1.45;
+    color: var(--c-muted);
+  }
+  @media (max-width: 760px) {
+    .closing-copy {
+      top: 14%;
+    }
+    .closing-title {
+      font-size: 15.4vw;
+    }
+    .closing-row {
+      left: var(--gutter);
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 16px;
+      text-align: left;
+    }
+  }
+
+  /* ── A plate: crop marks at the four corners, as in a printed manual ── */
+  .plate-frame {
+    --mark: 14px;
+    --ink: var(--c-line-strong);
+    padding: clamp(14px, 2.2vw, 30px);
+    background:
+      linear-gradient(var(--ink), var(--ink)) top left / var(--mark) 1px no-repeat,
+      linear-gradient(var(--ink), var(--ink)) top left / 1px var(--mark) no-repeat,
+      linear-gradient(var(--ink), var(--ink)) top right / var(--mark) 1px no-repeat,
+      linear-gradient(var(--ink), var(--ink)) top right / 1px var(--mark) no-repeat,
+      linear-gradient(var(--ink), var(--ink)) bottom left / var(--mark) 1px no-repeat,
+      linear-gradient(var(--ink), var(--ink)) bottom left / 1px var(--mark) no-repeat,
+      linear-gradient(var(--ink), var(--ink)) bottom right / var(--mark) 1px no-repeat,
+      linear-gradient(var(--ink), var(--ink)) bottom right / 1px var(--mark) no-repeat;
+  }
+  .plate-frame svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+
+  /* ── A chore struck through with a blue line that draws once ── */
+  .strike {
+    background-image: linear-gradient(var(--c-accent), var(--c-accent));
+    background-repeat: no-repeat;
+    background-position: 0 58%;
+    background-size: 0% 0.075em;
+    transition: background-size 1.15s cubic-bezier(0.65, 0, 0.35, 1);
+    transition-delay: var(--strike-delay, 0s);
+  }
+  .strike[data-struck="true"] {
+    background-size: 100% 0.075em;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .strike {
+      transition: none;
+    }
+  }
+
+  /* ── The ledger page ── */
+  .ledger-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+  }
+  .ledger-table th,
+  .ledger-table td {
+    padding: 0 12px;
+    height: 48px;
+    text-align: left;
+    vertical-align: middle;
+    border-bottom: 1px solid var(--c-ruled);
+  }
+  .ledger-table thead th {
+    height: 40px;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--c-muted);
+    border-bottom: 1px solid var(--c-line-strong);
+  }
+  /* The margin rule: a double blue line after the date column */
+  .ledger-table .col-date {
+    width: 5.5rem;
+    padding-left: 0;
+    white-space: nowrap;
+    border-right: 3px double var(--c-accent);
+  }
+  .ledger-table .col-payee {
+    padding-left: 18px;
+  }
+  .ledger-table .col-amount {
+    text-align: right;
+    white-space: nowrap;
+    border-left: 1px solid var(--c-ruled);
+  }
+  .ledger-table .col-receipt {
+    width: 3.25rem;
+    text-align: center;
+    padding: 0;
+  }
+  .ledger-table tfoot th,
+  .ledger-table tfoot td {
+    height: 44px;
+    border-bottom: 0;
+    font-weight: 500;
+  }
+  .ledger-table tfoot tr:first-child th,
+  .ledger-table tfoot tr:first-child td {
+    border-top: 1px solid var(--c-line-strong);
+  }
+  .ledger-table tfoot .grand td.col-amount {
+    font-weight: 700;
+    text-decoration: underline double;
+    text-underline-offset: 6px;
+    text-decoration-thickness: 1px;
+  }
+  @media (max-width: 640px) {
+    .ledger-table th,
+    .ledger-table td {
+      padding: 0 8px;
+      height: auto;
+      padding-block: 11px;
+    }
+    .ledger-table thead th {
+      padding-block: 10px;
+    }
+    .ledger-table .col-date {
+      width: 3.6rem;
+      padding-left: 0;
+    }
+    .ledger-table .col-payee {
+      padding-left: 12px;
+    }
+    .ledger-table .col-category {
+      display: none;
+    }
+    .ledger-table .col-receipt {
+      width: 1.75rem;
+    }
+  }
+
+  /* ── Questions: a plus that becomes a minus (nothing spins) ── */
+  .toggle-mark {
+    position: relative;
+    flex: none;
+    width: 22px;
+    height: 22px;
+  }
+  .toggle-mark::before,
+  .toggle-mark::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    background: currentColor;
+    transform: translate(-50%, -50%);
+  }
+  .toggle-mark::before {
+    width: 100%;
+    height: 2px;
+  }
+  .toggle-mark::after {
+    width: 2px;
+    height: 100%;
+    transition: transform 0.35s ease;
+  }
+  [aria-expanded="true"] .toggle-mark::after {
+    transform: translate(-50%, -50%) scaleY(0);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .toggle-mark::after {
+      transition: none;
+    }
+  }
+}
